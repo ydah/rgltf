@@ -1,0 +1,17 @@
+# frozen_string_literal: true
+
+require_relative 'properties/base'
+require_relative 'properties/asset'
+require_relative 'properties/buffer'
+require_relative 'properties/buffer_view'
+require_relative 'properties/accessor'
+require_relative 'properties/image'
+require_relative 'properties/sampler'
+require_relative 'properties/texture'
+require_relative 'properties/material'
+require_relative 'properties/mesh'
+require_relative 'properties/camera'
+require_relative 'properties/node'
+require_relative 'properties/skin'
+require_relative 'properties/animation'
+require_relative 'properties/scene'

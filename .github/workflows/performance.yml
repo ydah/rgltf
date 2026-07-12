@@ -1,0 +1,44 @@
+name: Performance regression
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: tmp/gltf-sample-assets
+          key: gltf-sample-assets-2bac6f8c57bf471df0d2a1e8a8ec023c7801dddf
+      - run: bundle exec rake sample_assets:fetch
+      - name: Create base worktree
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git worktree add --detach /tmp/rgltf-base "$BASE_SHA"
+      - name: Benchmark base and candidate on the same runner
+        env:
+          GLTF_SAMPLE_ASSETS: ${{ github.workspace }}/tmp/gltf-sample-assets
+          BENCHMARK_WARMUP: "2"
+          BENCHMARK_ITERATIONS: "7"
+        run: |
+          RGLTF_LIB_PATH=/tmp/rgltf-base/lib bundle exec ruby benchmark/sample_assets.rb > /tmp/base.json
+          bundle exec ruby benchmark/sample_assets.rb > /tmp/candidate.json
+          bundle exec ruby benchmark/compare.rb /tmp/base.json /tmp/candidate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: |
+            /tmp/base.json
+            /tmp/candidate.json

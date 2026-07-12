@@ -1,0 +1,31 @@
+name: Official glTF Validator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-writer-output:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: .github/validator/package-lock.json
+      - run: npm ci --prefix .github/validator
+      - name: Generate mesh, material, image, skin, and animation fixtures
+        run: bundle exec ruby .github/scripts/generate_validator_fixtures.rb tmp/validator-fixtures
+      - name: Validate GLB, embedded glTF, and external glTF
+        run: >-
+          node .github/scripts/validate_gltf.js
+          tmp/validator-fixtures/fixture.glb
+          tmp/validator-fixtures/fixture-embedded.gltf
+          tmp/validator-fixtures/fixture.gltf

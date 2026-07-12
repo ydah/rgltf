@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "surface_sha256": "5b4ca40b7fbae172b726693a4b4aa5db19437899d8eb1bc9001c60d52fe0630a",
+  "public_constants": [
+    "Accessor", "AccessorReader", "Animation", "Asset", "Buffer", "BufferResolver",
+    "BufferView", "Builder", "Camera", "Document", "Error", "Extension",
+    "ExtensionRegistry", "Extensions", "FormatError", "GLB", "Image", "Material",
+    "Matrix4", "Mesh", "MissingResourceError", "Node", "NormalTextureInfo",
+    "OcclusionTextureInfo", "PbrMetallicRoughness", "Primitive", "Properties", "Sampler",
+    "Scene", "Skin", "Texture", "TextureInfo", "UnsupportedError",
+    "UnsupportedExtensionError", "Validation", "ValidationError", "Validator", "Writer"
+  ],
+  "signatures": {
+    "Rgltf.load": [["req", "source"], ["key", "base_dir"], ["keyrest", "options"]],
+    "Rgltf.load_glb": [["req", "data"], ["key", "base_dir"], ["keyrest", "options"]],
+    "Rgltf.load_json": [["req", "json"], ["key", "base_dir"], ["key", "buffers"], ["key", "glb_bin"], ["key", "lazy"], ["key", "extensions"], ["key", "validate"], ["key", "strict_extensions"]],
+    "Document#to_glb": [["key", "validate"]],
+    "Document#write_glb": [["req", "path"], ["key", "validate"]],
+    "Document#write_gltf": [["req", "path"], ["key", "embed"], ["key", "validate"]],
+    "Builder.build": [["block", "block"]]
+  }
+}

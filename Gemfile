@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
-source "https://rubygems.org"
+source 'https://rubygems.org'
 
-# Specify your gem's dependencies in rgltf.gemspec
 gemspec
 
-gem "irb"
-gem "rake", "~> 13.0"
-
-gem "rspec", "~> 3.0"
+gem 'irb'
+gem 'prop_check', '= 1.0.2'
+gem 'rake', '~> 13.0'
+gem 'rspec', '~> 3.0'

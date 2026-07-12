@@ -1,0 +1,33 @@
+# One representation per distinct model. Together these cover core resources,
+# sparse/interleaved accessors, skins, animations, cameras, data URIs, all three
+# standard representations, and rgltf's four bundled KHR extensions.
+Models/Box/glTF/Box.gltf
+Models/BoxTextured/glTF-Embedded/BoxTextured.gltf
+Models/DamagedHelmet/glTF-Binary/DamagedHelmet.glb
+Models/SimpleSparseAccessor/glTF/SimpleSparseAccessor.gltf
+Models/BrainStem/glTF-Binary/BrainStem.glb
+Models/AnimatedTriangle/glTF-Embedded/AnimatedTriangle.gltf
+Models/Cameras/glTF/Cameras.gltf
+Models/BoxInterleaved/glTF-Binary/BoxInterleaved.glb
+Models/SimpleMaterial/glTF/SimpleMaterial.gltf
+Models/SimpleTexture/glTF-Embedded/SimpleTexture.gltf
+Models/SimpleSkin/glTF/SimpleSkin.gltf
+Models/SimpleMorph/glTF-Embedded/SimpleMorph.gltf
+Models/TextureTransformTest/glTF/TextureTransformTest.gltf
+Models/UnlitTest/glTF-Binary/UnlitTest.glb
+Models/EmissiveStrengthTest/glTF/EmissiveStrengthTest.gltf
+Models/DirectionalLight/glTF-Binary/DirectionalLight.glb
+Models/Duck/glTF-Embedded/Duck.gltf
+Models/CesiumMan/glTF-Binary/CesiumMan.glb
+Models/CesiumMilkTruck/glTF/CesiumMilkTruck.gltf
+Models/RiggedSimple/glTF-Embedded/RiggedSimple.gltf
+Models/AnimatedCube/glTF/AnimatedCube.gltf
+Models/AnimatedColorsCube/glTF-Binary/AnimatedColorsCube.glb
+Models/AnimatedMorphCube/glTF/AnimatedMorphCube.gltf
+Models/MorphStressTest/glTF-Binary/MorphStressTest.glb
+Models/MultipleScenes/glTF-Embedded/MultipleScenes.gltf
+Models/VertexColorTest/glTF-Binary/VertexColorTest.glb
+Models/TriangleWithoutIndices/glTF/TriangleWithoutIndices.gltf
+Models/RecursiveSkeletons/glTF-Binary/RecursiveSkeletons.glb
+Models/PointLightIntensityTest/glTF/PointLightIntensityTest.gltf
+Models/NodePerformanceTest/glTF-Binary/NodePerformanceTest.glb

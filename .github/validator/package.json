@@ -1,0 +1,8 @@
+{
+  "name": "rgltf-validator-runner",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10"
+  }
+}
