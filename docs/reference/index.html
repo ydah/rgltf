@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | rgltf</title>
+  <meta name="description" content="Dependency-free Ruby library for loading and writing glTF 2.0 and GLB with GPU-ready packed accessors.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">rgltf</a>
+    <a href="https://github.com/ydah/rgltf">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#usage">Usage</a>
+<a class="sub" href="#usage-1">Loading documents</a>
+<a class="sub" href="#usage-2">Reading GPU-ready accessor data</a>
+<a class="sub" href="#usage-3">Building and writing documents</a>
+<a href="#extensions">Extensions</a>
+<a href="#examples">Examples</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/rgltf#readme">rgltf README on main</a>. Check the <a href="https://rubygems.org/gems/rgltf">published version</a> for release availability.</p>
+<h2 id="usage">Usage</h2>
+<p>Require the gem before using its public API:</p>
+<pre><code class="language-ruby">require &quot;rgltf&quot;
+</code></pre>
+<h3 id="usage-1">Loading documents</h3>
+<pre><code class="language-ruby">document = Rgltf.load(&quot;assets/model.glb&quot;)
+document = Rgltf.load(&quot;assets/model.gltf&quot;)
+document = Rgltf.load_glb(binary_string)
+document = Rgltf.load_json(json_string, base_dir: &quot;assets&quot;)
+</code></pre>
+<p>External resources are resolved relative to the glTF file. Paths that escape
+the base directory are rejected. Buffers are loaded lazily by default; pass
+<code>lazy: false</code> to load them immediately.</p>
+<p>Pass <code>validate: true</code> to validate while loading:</p>
+<pre><code class="language-ruby">document = Rgltf.load(&quot;assets/model.glb&quot;, validate: true)
+</code></pre>
+<p>All public failures inherit from <code>Rgltf::Error</code>. Invalid documents raise
+<code>Rgltf::ValidationError</code>. Unknown required extensions raise
+<code>Rgltf::UnsupportedExtensionError</code>; pass <code>strict_extensions: false</code> to record
+a warning instead.</p>
+<h3 id="usage-2">Reading GPU-ready accessor data</h3>
+<pre><code class="language-ruby">primitive = document.meshes.first.primitives.first
+positions = primitive.attributes.fetch(:POSITION)
+
+gpu_bytes = positions.packed       # frozen ASCII-8BIT String
+format = positions.vertex_format   # for example, :float32x3
+values = positions.to_a            # [[x, y, z], ...]
+indices = primitive.indices.packed_as_u32
+</code></pre>
+<p><code>packed</code> resolves interleaved buffer views, sparse accessors, and matrix column
+padding. It preserves normalized integer components; <code>to_a</code> converts normalized
+values to floats. Call <code>document.release_buffers!</code> after uploading the data when
+the source buffers are no longer needed.</p>
+<p>References in the source JSON are resolved to objects while loading:</p>
+<pre><code class="language-ruby">document.default_scene.nodes.each(&amp;:traverse)
+
+document.each_mesh_instance do |node, mesh, world_matrix|
+  # world_matrix is a 16-element, column-major Ruby Array
+end
+</code></pre>
+<h3 id="usage-3">Building and writing documents</h3>
+<pre><code class="language-ruby">document = Rgltf::Builder.build do |builder|
+  builder.asset(generator: &quot;my exporter&quot;)
+
+  positions = builder.accessor(:VEC3, :f32, positions_binary, min_max: true)
+  indices = builder.accessor(:SCALAR, :u16, indices_binary, target: :element_array)
+
+  texture = builder.texture(
+    image: File.binread(&quot;albedo.png&quot;),
+    mime_type: &quot;image/png&quot;,
+    sampler: {wrap_s: :repeat, mag_filter: :linear}
+  )
+  material = builder.material(
+    name: &quot;body&quot;,
+    base_color_texture: texture,
+    metallic_factor: 0.0,
+    roughness_factor: 0.8
+  )
+
+  mesh = builder.mesh(name: &quot;hull&quot;) do |mesh_builder|
+    mesh_builder.primitive(
+      attributes: {POSITION: positions},
+      indices: indices,
+      material: material
+    )
+  end
+
+  root = builder.node(name: &quot;root&quot;, mesh: mesh)
+  builder.scene(nodes: [root], default: true)
+end
+
+document.write_glb(&quot;model.glb&quot;)
+document.write_gltf(&quot;model.gltf&quot;)
+document.write_gltf(&quot;embedded.gltf&quot;, embed: true)
+</code></pre>
+<p>Builder buffer views are aligned to four bytes. Writer validation is enabled by
+default and can be disabled with <code>validate: false</code>.</p>
+<p>Use explicit buffer views for interleaved records and create sparse accessors
+without constructing dense base buffers:</p>
+<pre><code class="language-ruby">view = builder.buffer_view(vertex_records, byte_stride: 24, target: :array_buffer)
+positions = builder.accessor_from_view(
+  :VEC3, :f32, buffer_view: view, count: vertex_count
+)
+normals = builder.accessor_from_view(
+  :VEC3, :f32, buffer_view: view, count: vertex_count, byte_offset: 12
+)
+
+weights = builder.sparse_accessor(
+  :SCALAR, :f32,
+  count: vertex_count,
+  indices: changed_vertex_indices,
+  values: changed_weights_binary,
+  index_component_type: :u16
+)
+</code></pre>
+<p>Texture-info handles retain per-use coordinates, transforms, and extras:</p>
+<pre><code class="language-ruby">info = builder.texture_info(
+  texture,
+  tex_coord: 1,
+  extensions: {&quot;KHR_texture_transform&quot; =&gt; {&quot;offset&quot; =&gt; [0.5, 0.0]}}
+)
+material = builder.material(base_color_texture: info, double_sided: true)
+
+builder.extensions_used(&quot;KHR_texture_transform&quot;)
+builder.extension(&quot;VENDOR_scene&quot;, {&quot;revision&quot; =&gt; 2}, required: true)
+builder.extras(&quot;exporter&quot; =&gt; &quot;example&quot;)
+</code></pre>
+<p>Handles belong to the builder that created them. Passing a handle to another
+builder raises <code>ArgumentError</code> before an invalid reference can be emitted.</p>
+<h2 id="extensions">Extensions</h2>
+<p>The default extension registry supports:</p>
+<ul>
+<li><code>KHR_materials_unlit</code></li>
+<li><code>KHR_texture_transform</code>, including <code>TextureInfo#transform.uv_matrix</code></li>
+<li><code>KHR_lights_punctual</code></li>
+<li><code>KHR_materials_emissive_strength</code></li>
+</ul>
+<p>Register custom parsers on a separate registry when isolation is needed:</p>
+<pre><code class="language-ruby">registry = Rgltf::ExtensionRegistry.new
+registry.add(&quot;VENDOR_example&quot;, MyExtension, on: :material)
+document = Rgltf.load(path, extensions: registry)
+</code></pre>
+<p>Unknown optional extension payloads remain Hash objects, so documents can be
+read and written without losing them. A handler's <code>serialize</code> method receives
+the parsed object when writing. Handlers may also implement <code>decode_primitive</code>
+to provide external Draco or meshopt decoding.</p>
+<p>Handlers that omit defaults should declare the properties they handle, leaving
+newer unknown properties untouched:</p>
+<pre><code class="language-ruby">def self.serialize(object, doc:)
+  value = object.factor == 1.0 ? {} : {&quot;factor&quot; =&gt; object.factor}
+  serialize_properties(value, handled_keys: %w[factor])
+end
+</code></pre>
+<h2 id="examples">Examples</h2>
+<p>Runnable examples for building, inspecting, and converting assets are available
+in <a href="https://github.com/ydah/rgltf/blob/main/examples/README.md"><code>examples/</code></a>.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/rgltf">RubyGems</a>
+  <a href="https://github.com/ydah/rgltf#readme">README</a>
+  <a href="https://github.com/ydah/rgltf/issues">Issues</a>
+</footer>
+</body>
+</html>
